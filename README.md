@@ -1,21 +1,32 @@
 # Abfahrt-Karte für Home Assistant
 
-Zeigt oben den nächsten Zug mit Uhrzeit, Verspätung und Gleis, darunter alle Orte mit ihrem jeweils nächsten Zug. Ein Tipp auf einen Ort wechselt das Ziel oben.
+Zeigt oben den nächsten Bus oder Zug mit Uhrzeit und Verspätung, darunter alle Orte mit ihrer jeweils nächsten Abfahrt. Ein Tipp auf einen Ort wechselt das Ziel oben. Bei Bussen und Trams des NVV siehst du auch, wo das Fahrzeug gerade ist.
 
-<img src="https://raw.githubusercontent.com/Lars-IdeenWelt/ha-abfahrt-karte/main/images/karte.png" alt="Abfahrt-Karte im hellen und im dunklen Design, oben der nächste Zug, darunter die Liste der Orte" width="700">
+<img src="https://raw.githubusercontent.com/Lars-IdeenWelt/ha-abfahrt-karte/main/images/bus.png" alt="Busabfahrten mit Position des Busses auf der Linie und auf der Landkarte" width="700">
+
+Mit Zügen aus db-infoscreen:
+
+<img src="https://raw.githubusercontent.com/Lars-IdeenWelt/ha-abfahrt-karte/main/images/karte.png" alt="Zugabfahrten im hellen und im dunklen Design" width="700">
 
 - Verspätung, geänderte Gleise und Ausfälle auf einen Blick
-- Fällt ein Zug aus, steht oben der nächste, der fährt
+- Fällt eine Fahrt aus, steht oben die nächste, die fährt
+- Position des Busses auf der Linie und auf der Landkarte (nur NVV)
 - Wunschziele stehen in der Liste oben
 - Hinweis, wann du losgehen musst (optional)
 - passt sich dem hellen und dunklen Design an
 
-## Voraussetzung
+## Woher die Daten kommen
 
-Die Integration [db-infoscreen](https://github.com/FaserF/ha-db_infoscreen) von FaserF mit einem Sensor für deinen Abfahrtsbahnhof. Dort beachten:
+**Busse und Trams (NVV):** Haltestelle im Editor eintragen, mehr ist nicht nötig. Die Karte fragt die Auskunft des NVV direkt aus dem Browser ab, solange sie sichtbar ist: die Abfahrten etwa jede Minute, die gewählte Fahrt etwa alle 30 Sekunden.
 
-- **Richtung und Zwischenhalte** leer lassen, sonst fehlen Orte in der Liste.
-- **Anzahl der Abfahrten** höher stellen, zum Beispiel auf 20 oder 30. Die Karte zeigt nur, was der Sensor liefert.
+- Es ist keine offizielle Schnittstelle. Der NVV kann sie jederzeit ändern oder sperren.
+- Die Position ist aus den Zeiten der Halte berechnet, mit Echtzeitdaten, wenn der NVV sie liefert. Sie ist kein GPS.
+- „laut Plan“ heißt, dass für diese Fahrt keine Echtzeitdaten vorliegen.
+- Beim Öffnen der Landkarte werden Kartenbilder von CARTO geladen.
+
+**Züge:** Die Integration [db-infoscreen](https://github.com/FaserF/ha-db_infoscreen) von FaserF mit einem Sensor für deinen Abfahrtsbahnhof. Dort Richtung und Zwischenhalte leer lassen und die Anzahl der Abfahrten höher stellen, zum Beispiel auf 20 oder 30.
+
+Für Bus und Zug zwei Karten anlegen.
 
 ## Installieren mit HACS
 
@@ -41,14 +52,26 @@ Dashboard bearbeiten → Karte hinzufügen → „Abfahrt-Karte“. Alles lässt
 
 | Einstellung | YAML | Bedeutung |
 |---|---|---|
-| Sensor | `entity` | Abfahrten-Sensor von db-infoscreen |
-| Name des Standorts | `standort` | leer = Bahnhof aus dem Sensor |
-| Wunschziele | `ziele` | stehen oben; auch Zwischenhalte, wenn der Sensor sie mitliefert |
+| NVV-Haltestelle | `haltestelle` | mit Ort, hat Vorrang vor dem Sensor |
+| Nur diese Linien | `linien` | leer = alle Linien der Haltestelle |
+| Sensor für Züge | `entity` | Abfahrten-Sensor von db-infoscreen |
+| Name des Standorts | `standort` | leer = Name der Haltestelle oder des Bahnhofs |
+| Wunschziele | `ziele` | stehen oben; auch Zwischenhalte (beim Sensor nur, wenn er sie mitliefert) |
 | Nur Wunschziele | `nur_ziele` | blendet alle anderen Orte aus |
-| Ziel beim Öffnen | `start_ziel` | leer = allgemein nächster Zug |
+| Ziel beim Öffnen | `start_ziel` | leer = allgemein nächste Abfahrt |
 | Anzahl Orte | `anzahl` | Standard 8 |
-| Fußweg | `fussweg` | Minuten bis zum Bahnhof, 0 = aus |
+| Fußweg | `fussweg` | Minuten zu Fuß bis zur Haltestelle, 0 = aus |
 | Farbe | `farbe` | zum Beispiel `#0b5cad` |
+
+```yaml
+type: custom:abfahrt-karte
+haltestelle: Kassel Königsplatz
+linien:
+  - "10"
+  - "11"
+start_ziel: Bahnhof Wilhelmshöhe
+fussweg: 5
+```
 
 ```yaml
 type: custom:abfahrt-karte
@@ -61,4 +84,4 @@ fussweg: 10
 
 ## Stand
 
-Bisher nur im Browser mit Beispieldaten getestet, noch nicht in einem echten Home Assistant.
+Bisher nur im Browser getestet, die Busabfahrten dabei auch mit echten NVV-Daten. Noch nicht in einem echten Home Assistant.
