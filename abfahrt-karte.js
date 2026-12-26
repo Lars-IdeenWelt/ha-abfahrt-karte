@@ -1,9 +1,9 @@
 /**
- * Abfahrt-Karte für Home Assistant, Version 1.2.1
+ * Abfahrt-Karte für Home Assistant, Version 1.3.0
  * Züge: Sensor der Integration "db-infoscreen" (FaserF/ha-db_infoscreen).
  * Busse und Trams: Fahrplanauskunft des NVV (inoffizieller Zugang, wie ihn auch hafas-client nutzt).
  */
-const VERSION = "1.2.1";
+const VERSION = "1.3.0";
 
 const esc = (v) =>
   String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -294,7 +294,7 @@ class NvvQuelle {
 /* ---------- Landkarte ---------- */
 
 function landkarte(f, ort, breite) {
-  const hoehe = 240;
+  const hoehe = 190;
   const ich = f.halte[f.eigener] || f.halte[f.halte.length - 1];
   const px = ([lat, lon], z) => {
     const g = 256 * 2 ** z;
@@ -328,42 +328,47 @@ function landkarte(f, ort, breite) {
 const STIL = `
 :host { display: block; --akzent: var(--abfahrt-farbe, #0b5cad); }
 ha-card { display: block; overflow: hidden; color: var(--primary-text-color); font-variant-numeric: tabular-nums; }
-.kopf { background: var(--akzent); color: #fff; padding: 18px 20px 20px; }
-.titel { display: flex; align-items: flex-start; gap: 10px; font-size: 17px; font-weight: 600; line-height: 1.3; }
+.groesse { zoom: var(--abfahrt-groesse, 1); }
+.kopf { background: var(--akzent); color: #fff; padding: 12px 16px 13px; }
+.titel { display: flex; align-items: flex-start; gap: 8px; font-size: 15px; font-weight: 600; line-height: 1.3; --mdc-icon-size: 20px; }
 .titel div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.titel small { display: block; font-size: 14px; font-weight: 400; }
+.titel small { display: block; font-size: 13px; font-weight: 400; }
 .titel .linie { background: #fff; color: #15181c; }
-.gross { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 4px 16px; margin-top: 14px; }
-.zeit { font-size: 64px; line-height: 1; font-weight: 800; letter-spacing: -2px; }
-.rest { font-size: 25px; font-weight: 700; }
-.info { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 12px; font-size: 15px; }
-.hinweis { margin-top: 10px; font-size: 15px; font-weight: 600; }
+.gross { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 6px; }
+.zeit { font-size: 38px; line-height: 1.1; font-weight: 800; letter-spacing: -1px; }
+.rest { flex: 1; font-size: 18px; font-weight: 700; }
+.info { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; font-size: 14px; }
+.hinweis { font-size: 14px; font-weight: 600; }
 .linie { flex: none; background: var(--akzent); color: #fff; font-weight: 700; font-size: 13px; padding: 2px 7px; border-radius: 5px; white-space: nowrap; }
-.marke { display: inline-block; font-weight: 700; font-size: 14px; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+.marke { display: inline-block; font-weight: 700; font-size: 13px; padding: 1px 7px; border-radius: 5px; white-space: nowrap; }
 .ok { background: #d9f2e1; color: #115c2e; }
 .spaet { background: #ffe48a; color: #3a2c00; }
 .aus { background: #b3221b; color: #fff; }
-button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 20px; cursor: pointer; border-top: 1px solid var(--divider-color); }
+button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 7px 16px; cursor: pointer; border-top: 1px solid var(--divider-color); }
 button:hover, button[aria-pressed="true"] { background: var(--secondary-background-color); }
 button:focus-visible { outline: 3px solid var(--akzent); outline-offset: -3px; }
-.klappe { min-height: 52px; font-size: 16px; font-weight: 600; }
-.klappe .kurz { flex: none; font-size: 15px; font-weight: 400; color: var(--secondary-text-color); }
-.zurueck { min-height: 48px; font-size: 15px; font-weight: 600; }
-.ueber { padding: 18px 20px 10px; border-top: 1px solid var(--divider-color); font-size: 15px; font-weight: 600; color: var(--secondary-text-color); }
+.klappe { font-size: 14px; --mdc-icon-size: 20px; font-weight: 600; }
+.klappe .kurz { flex: none; font-size: 14px; font-weight: 400; color: var(--secondary-text-color); }
+.zurueck { font-size: 14px; --mdc-icon-size: 20px; font-weight: 600; }
+.abfahrt .ziel { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.abfahrt .in { flex: none; font-size: 13px; color: var(--secondary-text-color); }
+.abfahrt .um { flex: none; font-size: 15px; font-weight: 700; }
+.abfahrt .linie { min-width: 50px; box-sizing: border-box; text-align: center; }
+.ueber { padding: 9px 16px 5px; border-top: 1px solid var(--divider-color); font-size: 13px; font-weight: 600; color: var(--secondary-text-color); }
 .ort { flex: 1; min-width: 0; }
-.ort b { display: block; font-size: 17px; overflow-wrap: anywhere; }
-.unter { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; font-size: 14px; color: var(--secondary-text-color); }
+.ort b { display: block; font-size: 15px; overflow-wrap: anywhere; }
+.unter { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 2px; font-size: 13px; color: var(--secondary-text-color); }
 .rechts { text-align: right; flex: none; }
-.rechts b { display: block; font-size: 18px; margin-bottom: 3px; white-space: nowrap; }
-.danach { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 20px 14px; background: var(--secondary-background-color); font-size: 14px; }
+.rechts b { display: block; font-size: 15px; margin-bottom: 2px; white-space: nowrap; }
+.danach { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 10px; background: var(--secondary-background-color); font-size: 14px; }
 .danach span { background: var(--card-background-color); border-radius: 8px; padding: 6px 10px; }
 .plan { background: #e3e7ec; color: #2c333b; }
 .stand { padding: 10px 20px; font-size: 14px; }
-.fahrt { padding: 16px 20px; }
-.fahrt p { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.35; }
-.fahrt p + p, .fahrt .quelle { margin-top: 3px; font-size: 14px; font-weight: 400; color: var(--secondary-text-color); }
-.fahrt ol { list-style: none; margin: 14px 0 0; padding: 0; }
-.fahrt li { position: relative; display: flex; gap: 12px; padding: 0 0 12px 34px; font-size: 15px; line-height: 1.3; }
+.fahrt { padding: 4px 16px 12px; }
+.fahrt p { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.fahrt p + p, .fahrt .quelle { margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--secondary-text-color); }
+.fahrt ol { list-style: none; margin: 10px 0 0; padding: 0; }
+.fahrt li { position: relative; display: flex; gap: 12px; padding: 0 0 7px 34px; font-size: 14px; line-height: 1.3; }
 .fahrt li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .fahrt li::before { content: ""; position: absolute; left: 11px; top: 8px; bottom: -8px; width: 4px; background: var(--akzent); }
 .fahrt li:last-child { padding-bottom: 0; font-weight: 700; }
@@ -374,8 +379,8 @@ button:focus-visible { outline: 3px solid var(--akzent); outline-offset: -3px; }
 .fahrt li.luecke::after { display: none; }
 .wagen { position: absolute; z-index: 1; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #ffd43b; color: #2b2100; --mdc-icon-size: 18px; transform: translate(-50%, -50%); box-shadow: 0 1px 4px #0006; }
 .fahrt li > .wagen { flex: none; left: 13px; }
-button.knopf { display: inline-flex; justify-content: center; width: auto; min-height: 44px; margin-top: 14px; padding: 8px 16px; border: 1px solid var(--divider-color); border-radius: 8px; font-size: 15px; font-weight: 600; }
-.karte { position: relative; height: 240px; overflow: hidden; background: #dfe5ea; }
+button.knopf { display: inline-flex; justify-content: center; width: auto; min-height: 44px; margin-top: 10px; padding: 6px 14px; border: 1px solid var(--divider-color); border-radius: 8px; font-size: 14px; font-weight: 600; }
+.karte { position: relative; height: 190px; overflow: hidden; background: #dfe5ea; }
 .karte img { position: absolute; width: 256px; height: 256px; }
 .karte svg { position: absolute; inset: 0; }
 .karte polyline { fill: none; stroke: var(--akzent); stroke-width: 5; stroke-linejoin: round; opacity: 0.8; }
@@ -483,7 +488,11 @@ class AbfahrtKarte extends HTMLElement {
   }
 
   getCardSize() {
-    return 4 + (this._config?.anzahl || 8);
+    return 4 + (this._config?.anzahl || 5);
+  }
+
+  _groesse() {
+    return Math.min(150, Math.max(60, +this._config.groesse || 100)) / 100;
   }
 
   _leer(text) {
@@ -503,13 +512,14 @@ class AbfahrtKarte extends HTMLElement {
       inhalt = this._leer(`${c.entity} enthält keine Abfahrten. Bitte den Abfahrten-Sensor von db-infoscreen wählen.`);
     else inhalt = this._inhalt(c, lesen(this._stand.attributes, Date.now() / 1000), this._stand.attributes.station);
 
-    const html = `<style>${STIL}</style><ha-card>${inhalt}</ha-card>`;
+    const html = `<style>${STIL}</style><ha-card><div class="groesse">${inhalt}</div></ha-card>`;
     if (html === this._html) return;
     this._html = html;
     const fokus = this.shadowRoot.activeElement?.dataset?.key;
     this.shadowRoot.innerHTML = html;
     if (fokus !== undefined)
       [...this.shadowRoot.querySelectorAll("button")].find((b) => b.dataset.key === fokus)?.focus();
+    this.style.setProperty("--abfahrt-groesse", this._groesse());
     if (/^#[0-9a-f]{3,8}$/i.test(c.farbe || "")) this.style.setProperty("--abfahrt-farbe", c.farbe);
     else this.style.removeProperty("--abfahrt-farbe");
   }
@@ -546,11 +556,11 @@ class AbfahrtKarte extends HTMLElement {
         .map((i) =>
           i === null
             ? `<li class="luecke"><span>${ids.length - 5} weitere Halte</span></li>`
-            : `<li>${i === ort.i ? wagen(10 + Math.round(ort.anteil * 24)) : ""}<span>${n(i)}</span>${uhr(f.halte[i].ab ?? f.halte[i].an)}</li>`,
+            : `<li>${i === ort.i ? wagen(9 + Math.round(ort.anteil * 22)) : ""}<span>${n(i)}</span>${uhr(f.halte[i].ab ?? f.halte[i].an)}</li>`,
         )
         .join("")}</ol>`;
     }
-    const breite = Math.max(260, Math.round(this.clientWidth || 400));
+    const breite = Math.max(260, Math.round((this.clientWidth || 400) / this._groesse()));
     return `<div class="fahrt"><p>${text}</p>${halte}${liste}
       <button type="button" class="knopf" data-karte data-key="karte" aria-expanded="${!!this._karteAuf}">${this._karteAuf ? "Landkarte schließen" : "Auf der Landkarte zeigen"}</button>
       <div class="quelle">${f.echtzeit ? "Berechnet aus Echtzeitdaten des NVV, kein GPS" : "Berechnet nach Fahrplan, zurzeit keine Echtzeitdaten"}</div></div>${
@@ -574,7 +584,7 @@ class AbfahrtKarte extends HTMLElement {
     const erste = (g) => (g.zuege.find((z) => !z.aus) || g.zuege[0])?.ab ?? Infinity;
     const zeilen = [...gruppen]
       .sort((a, b) => (b.wunsch ? 1 : 0) - (a.wunsch ? 1 : 0) || erste(a) - erste(b))
-      .slice(0, c.anzahl || 8);
+      .slice(0, c.anzahl || 5);
     return this._kopf(c, auswahl, gewaehlt, standort, jetzt) + this._fahrtKlappe(kopfZug, jetzt) + zeilen.map((g) => this._zeile(g, gewaehlt, jetzt)).join("");
   }
 
@@ -585,11 +595,11 @@ class AbfahrtKarte extends HTMLElement {
         ? `<button type="button" class="zurueck" data-ort="${esc(c.start_ziel)}" data-key="zurueck"><ha-icon icon="mdi:arrow-left"></ha-icon>Zurück zu ${esc(c.start_ziel)}</button>`
         : "";
     const erlaubt = c.nur_ziele ? new Set(gruppen.flatMap((g) => g.zuege)) : null;
-    const naechste = alle.filter((z) => !erlaubt || erlaubt.has(z)).slice(0, c.anzahl || 8);
+    const naechste = alle.filter((z) => !erlaubt || erlaubt.has(z)).slice(0, c.anzahl || 5);
     const zeilen = naechste
       .map((z) => {
         const aktiv = !!zurueck && norm(z.ziel) === norm(gewaehlt.name);
-        return `<button type="button" data-ort="${esc(z.ziel)}" data-key="${esc(`${z.zug}|${z.ziel}|${z.plan}`)}" aria-pressed="${aktiv}"><span class="ort"><b>${esc(z.ziel)}</b><span class="unter"><span class="linie">${esc(z.zug)}</span><span>${uhr(z.aus ? z.plan : z.ab)}${z.gleis ? `, Gleis ${esc(z.gleis)}` : ""}</span></span></span><span class="rechts"><b>${z.aus ? "" : restzeit(z.ab, jetzt)}</b>${marke(z)}</span></button>`;
+        return `<button type="button" data-ort="${esc(z.ziel)}" data-key="${esc(`${z.zug}|${z.ziel}|${z.plan}`)}" class="abfahrt" aria-pressed="${aktiv}"><span class="linie">${esc(z.zug)}</span><span class="ziel">${esc(z.ziel)}</span><span class="in">${z.gleis ? `Gl. ${esc(z.gleis)}` : z.aus ? "" : restzeit(z.ab, jetzt)}</span>${z.aus || (z.echtzeit && z.verspaetung) ? marke(z) : ""}<span class="um">${z.aus ? `<s>${uhr(z.plan)}</s>` : uhr(z.ab)}</span></button>`;
       })
       .join("");
     return `${this._kopf(c, auswahl, gewaehlt, standort, jetzt)}${zurueck}${this._fahrtKlappe(kopfZug, jetzt)}<div class="ueber">Nächste Abfahrten ab ${esc(standort)}</div>${zeilen || this._leer("Zurzeit keine Abfahrt gemeldet")}`;
@@ -630,11 +640,10 @@ class AbfahrtKarte extends HTMLElement {
       <div class="titel"><ha-icon icon="${art(z)[1]}"></ha-icon>${titel}<span class="linie">${esc(z.zug)}</span></div>
       <div class="gross"><span class="zeit">${z.aus ? `<s>${uhr(z.plan)}</s>` : uhr(z.ab)}</span>${
         z.aus ? "" : `<span class="rest">${rest === "jetzt" ? rest : `in ${rest}`}</span>`
-      }</div>
-      <div class="info">${marke(z)}${z.verspaetung !== 0 && !z.aus ? `<span>geplant <s>${uhr(z.plan)}</s></span>` : ""}${
+      }${marke(z)}</div>
+      <div class="info">${z.verspaetung !== 0 && !z.aus ? `<span>geplant <s>${uhr(z.plan)}</s></span>` : ""}${
         z.gleis ? `<b>Gleis ${esc(z.gleis)}${z.gleisNeu ? " (geändert)" : ""}</b>` : ""
-      }</div>
-      ${hinweise.map((h) => `<div class="hinweis">${h}</div>`).join("")}
+      }${hinweise.map((h) => `<span class="hinweis">${h}</span>`).join("")}</div>
     </div>`;
   }
 
@@ -675,6 +684,7 @@ class AbfahrtKarte extends HTMLElement {
       start_ziel: "Ziel, das immer oben steht",
       anzahl: "Anzahl Einträge in der Liste",
       fussweg: "Fußweg",
+      groesse: "Größe",
       farbe: "Farbe als Hex-Wert",
     };
     const hilfen = {
@@ -696,8 +706,9 @@ class AbfahrtKarte extends HTMLElement {
         { name: "ziele", selector: { text: { multiple: true } } },
         { name: "nur_ziele", selector: { boolean: {} } },
         { name: "start_ziel", selector: { text: {} } },
-        { name: "anzahl", default: 8, selector: { number: { min: 1, max: 30, mode: "box" } } },
+        { name: "anzahl", default: 5, selector: { number: { min: 1, max: 30, mode: "box" } } },
         { name: "fussweg", selector: { number: { min: 0, max: 90, mode: "box", unit_of_measurement: "Min." } } },
+        { name: "groesse", default: 100, selector: { number: { min: 60, max: 150, step: 5, mode: "slider", unit_of_measurement: "%" } } },
         { name: "farbe", selector: { text: {} } },
       ],
       computeLabel: (s) => namen[s.name] || s.name,

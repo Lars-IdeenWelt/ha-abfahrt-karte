@@ -60,8 +60,9 @@ Dashboard bearbeiten → Karte hinzufügen → „Abfahrten“. Alles lässt sic
 | Wunschziele | `ziele` | stehen oben; auch Zwischenhalte (beim Sensor nur, wenn er sie mitliefert) |
 | Nur Wunschziele | `nur_ziele` | blendet alle anderen Orte aus |
 | Ziel, das immer oben steht | `start_ziel` | darunter alle Abfahrten nach Uhrzeit; leer = Liste nach Orten |
-| Anzahl Einträge | `anzahl` | Standard 8 |
+| Anzahl Einträge | `anzahl` | Standard 5 |
 | Fußweg | `fussweg` | Minuten zu Fuß bis zur Haltestelle, 0 = aus |
+| Größe | `groesse` | 60 bis 150 Prozent, Standard 100 |
 | Farbe | `farbe` | zum Beispiel `#0b5cad` |
 
 ```yaml
