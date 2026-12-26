@@ -48,7 +48,7 @@ Wer die Karte vorher von Hand installiert hat, löscht unter Einstellungen → D
 
 ## Einrichten
 
-Dashboard bearbeiten → Karte hinzufügen → „Abfahrt-Karte“. Alles lässt sich im Editor einstellen:
+Dashboard bearbeiten → Karte hinzufügen → „Abfahrten“. Alles lässt sich im Editor einstellen:
 
 | Einstellung | YAML | Bedeutung |
 |---|---|---|

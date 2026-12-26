@@ -1,9 +1,9 @@
 /**
- * Abfahrt-Karte für Home Assistant, Version 1.1.0
+ * Abfahrt-Karte für Home Assistant, Version 1.1.1
  * Züge: Sensor der Integration "db-infoscreen" (FaserF/ha-db_infoscreen).
  * Busse und Trams: Fahrplanauskunft des NVV (inoffizieller Zugang, wie ihn auch hafas-client nutzt).
  */
-const VERSION = "1.1.0";
+const VERSION = "1.1.1";
 
 const esc = (v) =>
   String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -98,7 +98,7 @@ const FAHRT_SEKUNDEN = 30;
 async function nvvAnfrage(meth, req) {
   const antwort = await fetch(NVV_URL, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "text/plain" }, // JSON als Typ blockiert der NVV per CORS
     body: JSON.stringify({ ...NVV_BASIS, svcReqL: [{ meth, req }] }),
     signal: AbortSignal.timeout(15000),
   });
@@ -660,7 +660,7 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((k) => k.type === "abfahrt-karte"))
   window.customCards.push({
     type: "abfahrt-karte",
-    name: "Abfahrt-Karte",
+    name: "Abfahrten",
     description: "Nächste Busse und Züge mit Uhrzeit und Verspätung. Ort antippen, um das Ziel zu wechseln.",
     preview: true,
   });
