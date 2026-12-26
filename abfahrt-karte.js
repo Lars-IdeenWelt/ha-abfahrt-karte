@@ -1,9 +1,9 @@
 /**
- * Abfahrt-Karte für Home Assistant, Version 1.2.0
+ * Abfahrt-Karte für Home Assistant, Version 1.2.1
  * Züge: Sensor der Integration "db-infoscreen" (FaserF/ha-db_infoscreen).
  * Busse und Trams: Fahrplanauskunft des NVV (inoffizieller Zugang, wie ihn auch hafas-client nutzt).
  */
-const VERSION = "1.2.0";
+const VERSION = "1.2.1";
 
 const esc = (v) =>
   String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -349,8 +349,6 @@ button:focus-visible { outline: 3px solid var(--akzent); outline-offset: -3px; }
 .klappe { min-height: 52px; font-size: 16px; font-weight: 600; }
 .klappe .kurz { flex: none; font-size: 15px; font-weight: 400; color: var(--secondary-text-color); }
 .zurueck { min-height: 48px; font-size: 15px; font-weight: 600; }
-.weiter { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 9px 20px; font-size: 16px; }
-.weiter .rest2 { flex: 1; font-size: 15px; color: var(--secondary-text-color); }
 .ueber { padding: 18px 20px 10px; border-top: 1px solid var(--divider-color); font-size: 15px; font-weight: 600; color: var(--secondary-text-color); }
 .ort { flex: 1; min-width: 0; }
 .ort b { display: block; font-size: 17px; overflow-wrap: anywhere; }
@@ -580,26 +578,12 @@ class AbfahrtKarte extends HTMLElement {
     return this._kopf(c, auswahl, gewaehlt, standort, jetzt) + this._fahrtKlappe(kopfZug, jetzt) + zeilen.map((g) => this._zeile(g, gewaehlt, jetzt)).join("");
   }
 
-  /** Festes Ziel oben, Fahrplan und weitere Fahrten zum Aufklappen, darunter alle Abfahrten nach Uhrzeit. */
+  /** Festes Ziel oben, Fahrplan zum Aufklappen, darunter alle Abfahrten nach Uhrzeit. */
   _mitZiel(c, alle, gruppen, gewaehlt, auswahl, kopfZug, standort, jetzt) {
-    const weitere = auswahl.filter((z) => z !== kopfZug).slice(0, 8);
     const zurueck =
       norm(gewaehlt.name) !== norm(c.start_ziel)
         ? `<button type="button" class="zurueck" data-ort="${esc(c.start_ziel)}" data-key="zurueck"><ha-icon icon="mdi:arrow-left"></ha-icon>Zurück zu ${esc(c.start_ziel)}</button>`
         : "";
-    const liste = weitere.length
-      ? this._klappe(
-          "weitere",
-          `Weitere Fahrten nach ${gewaehlt.name}`,
-          uhr((weitere.find((z) => !z.aus) || weitere[0]).ab),
-          weitere
-            .map(
-              (z) =>
-                `<div class="weiter"><b>${z.aus ? `<s>${uhr(z.plan)}</s>` : uhr(z.ab)}</b><span class="linie">${esc(z.zug)}</span><span class="rest2">${z.aus ? "" : restzeit(z.ab, jetzt)}</span>${marke(z)}</div>`,
-            )
-            .join(""),
-        )
-      : "";
     const erlaubt = c.nur_ziele ? new Set(gruppen.flatMap((g) => g.zuege)) : null;
     const naechste = alle.filter((z) => !erlaubt || erlaubt.has(z)).slice(0, c.anzahl || 8);
     const zeilen = naechste
@@ -608,7 +592,7 @@ class AbfahrtKarte extends HTMLElement {
         return `<button type="button" data-ort="${esc(z.ziel)}" data-key="${esc(`${z.zug}|${z.ziel}|${z.plan}`)}" aria-pressed="${aktiv}"><span class="ort"><b>${esc(z.ziel)}</b><span class="unter"><span class="linie">${esc(z.zug)}</span><span>${uhr(z.aus ? z.plan : z.ab)}${z.gleis ? `, Gleis ${esc(z.gleis)}` : ""}</span></span></span><span class="rechts"><b>${z.aus ? "" : restzeit(z.ab, jetzt)}</b>${marke(z)}</span></button>`;
       })
       .join("");
-    return `${this._kopf(c, auswahl, gewaehlt, standort, jetzt)}${zurueck}${this._fahrtKlappe(kopfZug, jetzt)}${liste}<div class="ueber">Nächste Abfahrten ab ${esc(standort)}</div>${zeilen || this._leer("Zurzeit keine Abfahrt gemeldet")}`;
+    return `${this._kopf(c, auswahl, gewaehlt, standort, jetzt)}${zurueck}${this._fahrtKlappe(kopfZug, jetzt)}<div class="ueber">Nächste Abfahrten ab ${esc(standort)}</div>${zeilen || this._leer("Zurzeit keine Abfahrt gemeldet")}`;
   }
 
   _klappe(id, titel, kurz, inhalt) {

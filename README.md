@@ -10,7 +10,7 @@ Mit Zügen aus db-infoscreen:
 
 - Verspätung, geänderte Gleise und Ausfälle auf einen Blick
 - Fällt eine Fahrt aus, steht oben die nächste, die fährt
-- Festes Ziel oben, weitere Fahrten dorthin zum Aufklappen, darunter alle nächsten Abfahrten
+- Festes Ziel oben, darunter alle nächsten Abfahrten
 - Fahrplan und Position des Busses zum Aufklappen, auch auf der Landkarte (nur NVV)
 - Wunschziele stehen in der Liste oben
 - Hinweis, wann du losgehen musst (optional)
