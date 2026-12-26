@@ -10,7 +10,8 @@ Mit Zügen aus db-infoscreen:
 
 - Verspätung, geänderte Gleise und Ausfälle auf einen Blick
 - Fällt eine Fahrt aus, steht oben die nächste, die fährt
-- Position des Busses auf der Linie und auf der Landkarte (nur NVV)
+- Festes Ziel oben, weitere Fahrten dorthin zum Aufklappen, darunter alle nächsten Abfahrten
+- Fahrplan und Position des Busses zum Aufklappen, auch auf der Landkarte (nur NVV)
 - Wunschziele stehen in der Liste oben
 - Hinweis, wann du losgehen musst (optional)
 - passt sich dem hellen und dunklen Design an
@@ -58,8 +59,8 @@ Dashboard bearbeiten → Karte hinzufügen → „Abfahrten“. Alles lässt sic
 | Name des Standorts | `standort` | leer = Name der Haltestelle oder des Bahnhofs |
 | Wunschziele | `ziele` | stehen oben; auch Zwischenhalte (beim Sensor nur, wenn er sie mitliefert) |
 | Nur Wunschziele | `nur_ziele` | blendet alle anderen Orte aus |
-| Ziel beim Öffnen | `start_ziel` | leer = allgemein nächste Abfahrt |
-| Anzahl Orte | `anzahl` | Standard 8 |
+| Ziel, das immer oben steht | `start_ziel` | darunter alle Abfahrten nach Uhrzeit; leer = Liste nach Orten |
+| Anzahl Einträge | `anzahl` | Standard 8 |
 | Fußweg | `fussweg` | Minuten zu Fuß bis zur Haltestelle, 0 = aus |
 | Farbe | `farbe` | zum Beispiel `#0b5cad` |
 

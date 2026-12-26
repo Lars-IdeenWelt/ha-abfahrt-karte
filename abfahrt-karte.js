@@ -1,9 +1,9 @@
 /**
- * Abfahrt-Karte für Home Assistant, Version 1.1.1
+ * Abfahrt-Karte für Home Assistant, Version 1.2.0
  * Züge: Sensor der Integration "db-infoscreen" (FaserF/ha-db_infoscreen).
  * Busse und Trams: Fahrplanauskunft des NVV (inoffizieller Zugang, wie ihn auch hafas-client nutzt).
  */
-const VERSION = "1.1.1";
+const VERSION = "1.2.0";
 
 const esc = (v) =>
   String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -94,6 +94,7 @@ const NVV_BASIS = {
 };
 const TAFEL_SEKUNDEN = 60;
 const FAHRT_SEKUNDEN = 30;
+const ZURUECK_SEKUNDEN = 120; // danach steht oben wieder das eingestellte Ziel
 
 async function nvvAnfrage(meth, req) {
   const antwort = await fetch(NVV_URL, {
@@ -345,6 +346,12 @@ ha-card { display: block; overflow: hidden; color: var(--primary-text-color); fo
 button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 20px; cursor: pointer; border-top: 1px solid var(--divider-color); }
 button:hover, button[aria-pressed="true"] { background: var(--secondary-background-color); }
 button:focus-visible { outline: 3px solid var(--akzent); outline-offset: -3px; }
+.klappe { min-height: 52px; font-size: 16px; font-weight: 600; }
+.klappe .kurz { flex: none; font-size: 15px; font-weight: 400; color: var(--secondary-text-color); }
+.zurueck { min-height: 48px; font-size: 15px; font-weight: 600; }
+.weiter { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 9px 20px; font-size: 16px; }
+.weiter .rest2 { flex: 1; font-size: 15px; color: var(--secondary-text-color); }
+.ueber { padding: 18px 20px 10px; border-top: 1px solid var(--divider-color); font-size: 15px; font-weight: 600; color: var(--secondary-text-color); }
 .ort { flex: 1; min-width: 0; }
 .ort b { display: block; font-size: 17px; overflow-wrap: anywhere; }
 .unter { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; font-size: 14px; color: var(--secondary-text-color); }
@@ -404,7 +411,14 @@ class AbfahrtKarte extends HTMLElement {
     super();
     this.attachShadow({ mode: "open" });
     this._wahl = null;
+    this._offen = {};
     this.shadowRoot.addEventListener("click", (e) => {
+      const klappe = e.target.closest("[data-klappe]")?.dataset.klappe;
+      if (klappe) {
+        this._offen[klappe] = !this._offen[klappe];
+        this._zeichnen();
+        return;
+      }
       if (e.target.closest("[data-karte]")) {
         this._karteAuf = !this._karteAuf;
         this._zeichnen();
@@ -412,7 +426,9 @@ class AbfahrtKarte extends HTMLElement {
       }
       const knopf = e.target.closest("button[data-ort]");
       if (!knopf) return;
-      this._wahl = norm(this._wahl) === norm(knopf.dataset.ort) ? null : knopf.dataset.ort;
+      const start = this._config.start_ziel || null;
+      this._wahl = norm(this._wahl) === norm(knopf.dataset.ort) ? start : knopf.dataset.ort;
+      this._wahlUm = Date.now();
       this._zeichnen();
       this._laden();
     });
@@ -481,6 +497,7 @@ class AbfahrtKarte extends HTMLElement {
     const c = this._config;
     let inhalt;
     this._kopfJid = null;
+    if (c.start_ziel && this._wahl !== c.start_ziel && Date.now() - this._wahlUm > ZURUECK_SEKUNDEN * 1000) this._wahl = c.start_ziel;
     if (this._nvv) inhalt = this._nvvInhalt(c);
     else if (!c.entity) inhalt = this._leer("Bitte im Editor eine NVV-Haltestelle eintragen oder den Sensor von db-infoscreen auswählen.");
     else if (!this._stand) inhalt = this._leer(`Sensor ${c.entity} wurde nicht gefunden.`);
@@ -491,10 +508,10 @@ class AbfahrtKarte extends HTMLElement {
     const html = `<style>${STIL}</style><ha-card>${inhalt}</ha-card>`;
     if (html === this._html) return;
     this._html = html;
-    const fokus = this.shadowRoot.activeElement?.dataset?.ort;
+    const fokus = this.shadowRoot.activeElement?.dataset?.key;
     this.shadowRoot.innerHTML = html;
     if (fokus !== undefined)
-      [...this.shadowRoot.querySelectorAll("button")].find((b) => b.dataset.ort === fokus)?.focus();
+      [...this.shadowRoot.querySelectorAll("button")].find((b) => b.dataset.key === fokus)?.focus();
     if (/^#[0-9a-f]{3,8}$/i.test(c.farbe || "")) this.style.setProperty("--abfahrt-farbe", c.farbe);
     else this.style.removeProperty("--abfahrt-farbe");
   }
@@ -537,7 +554,7 @@ class AbfahrtKarte extends HTMLElement {
     }
     const breite = Math.max(260, Math.round(this.clientWidth || 400));
     return `<div class="fahrt"><p>${text}</p>${halte}${liste}
-      <button type="button" class="knopf" data-karte aria-expanded="${!!this._karteAuf}">${this._karteAuf ? "Landkarte schließen" : "Auf der Landkarte zeigen"}</button>
+      <button type="button" class="knopf" data-karte data-key="karte" aria-expanded="${!!this._karteAuf}">${this._karteAuf ? "Landkarte schließen" : "Auf der Landkarte zeigen"}</button>
       <div class="quelle">${f.echtzeit ? "Berechnet aus Echtzeitdaten des NVV, kein GPS" : "Berechnet nach Fahrplan, zurzeit keine Echtzeitdaten"}</div></div>${
         this._karteAuf ? landkarte(f, ort, breite) : ""
       }`;
@@ -546,17 +563,67 @@ class AbfahrtKarte extends HTMLElement {
   _inhalt(c, alle, bahnhof) {
     const jetzt = Date.now() / 1000;
     const gruppen = gruppieren(alle, c);
-    const gewaehlt = this._wahl && (gruppen.find((g) => norm(g.name) === norm(this._wahl)) || { name: this._wahl, zuege: [] });
+    const gewaehlt = this._wahl && (gruppen.find((g) => norm(g.name) === norm(this._wahl)) || {
+        name: this._wahl,
+        zuege: alle.filter((z) => norm(z.ziel) === norm(this._wahl)),
+      });
     const auswahl = gewaehlt ? gewaehlt.zuege : [...new Set(gruppen.flatMap((g) => g.zuege))].sort((a, b) => a.ab - b.ab);
     const standort = c.standort || bahnhof || "";
     const kopfZug = auswahl.find((z) => !z.aus) || auswahl[0];
     this._kopfJid = kopfZug?.jid || null;
+    if (c.start_ziel) return this._mitZiel(c, alle, gruppen, gewaehlt, auswahl, kopfZug, standort, jetzt);
     // Endbahnhof und Wunschziel getrennt nach Zeit sortieren, damit Wunschziele oben bleiben
     const erste = (g) => (g.zuege.find((z) => !z.aus) || g.zuege[0])?.ab ?? Infinity;
     const zeilen = [...gruppen]
       .sort((a, b) => (b.wunsch ? 1 : 0) - (a.wunsch ? 1 : 0) || erste(a) - erste(b))
       .slice(0, c.anzahl || 8);
-    return this._kopf(c, auswahl, gewaehlt, standort, jetzt) + this._fahrt(kopfZug, jetzt) + zeilen.map((g) => this._zeile(g, gewaehlt, jetzt)).join("");
+    return this._kopf(c, auswahl, gewaehlt, standort, jetzt) + this._fahrtKlappe(kopfZug, jetzt) + zeilen.map((g) => this._zeile(g, gewaehlt, jetzt)).join("");
+  }
+
+  /** Festes Ziel oben, Fahrplan und weitere Fahrten zum Aufklappen, darunter alle Abfahrten nach Uhrzeit. */
+  _mitZiel(c, alle, gruppen, gewaehlt, auswahl, kopfZug, standort, jetzt) {
+    const weitere = auswahl.filter((z) => z !== kopfZug).slice(0, 8);
+    const zurueck =
+      norm(gewaehlt.name) !== norm(c.start_ziel)
+        ? `<button type="button" class="zurueck" data-ort="${esc(c.start_ziel)}" data-key="zurueck"><ha-icon icon="mdi:arrow-left"></ha-icon>Zurück zu ${esc(c.start_ziel)}</button>`
+        : "";
+    const liste = weitere.length
+      ? this._klappe(
+          "weitere",
+          `Weitere Fahrten nach ${gewaehlt.name}`,
+          uhr((weitere.find((z) => !z.aus) || weitere[0]).ab),
+          weitere
+            .map(
+              (z) =>
+                `<div class="weiter"><b>${z.aus ? `<s>${uhr(z.plan)}</s>` : uhr(z.ab)}</b><span class="linie">${esc(z.zug)}</span><span class="rest2">${z.aus ? "" : restzeit(z.ab, jetzt)}</span>${marke(z)}</div>`,
+            )
+            .join(""),
+        )
+      : "";
+    const erlaubt = c.nur_ziele ? new Set(gruppen.flatMap((g) => g.zuege)) : null;
+    const naechste = alle.filter((z) => !erlaubt || erlaubt.has(z)).slice(0, c.anzahl || 8);
+    const zeilen = naechste
+      .map((z) => {
+        const aktiv = !!zurueck && norm(z.ziel) === norm(gewaehlt.name);
+        return `<button type="button" data-ort="${esc(z.ziel)}" data-key="${esc(`${z.zug}|${z.ziel}|${z.plan}`)}" aria-pressed="${aktiv}"><span class="ort"><b>${esc(z.ziel)}</b><span class="unter"><span class="linie">${esc(z.zug)}</span><span>${uhr(z.aus ? z.plan : z.ab)}${z.gleis ? `, Gleis ${esc(z.gleis)}` : ""}</span></span></span><span class="rechts"><b>${z.aus ? "" : restzeit(z.ab, jetzt)}</b>${marke(z)}</span></button>`;
+      })
+      .join("");
+    return `${this._kopf(c, auswahl, gewaehlt, standort, jetzt)}${zurueck}${this._fahrtKlappe(kopfZug, jetzt)}${liste}<div class="ueber">Nächste Abfahrten ab ${esc(standort)}</div>${zeilen || this._leer("Zurzeit keine Abfahrt gemeldet")}`;
+  }
+
+  _klappe(id, titel, kurz, inhalt) {
+    const auf = !!this._offen[id];
+    return `<button type="button" class="klappe" data-klappe="${id}" data-key="klappe-${id}" aria-expanded="${auf}"><span class="ort">${esc(titel)}</span><span class="kurz">${esc(kurz)}</span><ha-icon icon="mdi:chevron-${auf ? "up" : "down"}"></ha-icon></button>${auf ? `<div>${inhalt}</div>` : ""}`;
+  }
+
+  _fahrtKlappe(z, jetzt) {
+    const inhalt = this._fahrt(z, jetzt);
+    if (!inhalt) return "";
+    const f = this._nvv.fahrt;
+    const ort = fahrzeugOrt(f, jetzt);
+    const noch = f.eigener - ort.i;
+    const kurz = ort.start ? `startet ${uhr(f.halte[0].ab)}` : noch > 0 ? `noch ${noch} ${noch === 1 ? "Halt" : "Halte"}` : "ist da";
+    return this._klappe("fahrt", "Fahrplan und Standort", kurz, inhalt);
   }
 
   _kopf(c, zuege, gewaehlt, standort, jetzt) {
@@ -591,7 +658,7 @@ class AbfahrtKarte extends HTMLElement {
     const aktiv = !!gewaehlt && norm(g.name) === norm(gewaehlt.name);
     const z = g.zuege[0];
     const knopf = (unter, rechts) =>
-      `<button type="button" data-ort="${esc(g.name)}" aria-pressed="${aktiv}"><span class="ort"><b>${esc(g.name)}</b><span class="unter">${unter}</span></span><span class="rechts">${rechts}</span></button>`;
+      `<button type="button" data-ort="${esc(g.name)}" data-key="ort-${esc(g.name)}" aria-pressed="${aktiv}"><span class="ort"><b>${esc(g.name)}</b><span class="unter">${unter}</span></span><span class="rechts">${rechts}</span></button>`;
     if (!z) return knopf("Zurzeit keine Abfahrt gemeldet", "");
     const danach = g.zuege.slice(1, 4);
     const ersatz = z.aus && danach.find((x) => !x.aus);
@@ -621,8 +688,8 @@ class AbfahrtKarte extends HTMLElement {
       standort: "Name des Standorts",
       ziele: "Wunschziele (stehen oben)",
       nur_ziele: "Nur Wunschziele anzeigen",
-      start_ziel: "Ziel beim Öffnen",
-      anzahl: "Anzahl Orte in der Liste",
+      start_ziel: "Ziel, das immer oben steht",
+      anzahl: "Anzahl Einträge in der Liste",
       fussweg: "Fußweg",
       farbe: "Farbe als Hex-Wert",
     };
@@ -632,7 +699,7 @@ class AbfahrtKarte extends HTMLElement {
       entity: "Nur nötig, wenn keine NVV-Haltestelle eingetragen ist.",
       standort: "Leer lassen für den Namen der Haltestelle oder des Bahnhofs.",
       ziele: "Auch Zwischenhalte möglich, wenn der Sensor die Halte mitliefert.",
-      start_ziel: "Leer lassen für die allgemein nächste Abfahrt.",
+      start_ziel: "Darunter folgen dann alle Abfahrten nach Uhrzeit. Leer lassen für die Liste nach Orten.",
       fussweg: "0 blendet den Hinweis zum Losgehen aus.",
       farbe: "Zum Beispiel #0b5cad",
     };
