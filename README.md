@@ -1,6 +1,6 @@
 # Abfahrt-Karte für Home Assistant
 
-Zeigt oben den nächsten Bus oder Zug mit Uhrzeit und Verspätung, darunter alle Orte mit ihrer jeweils nächsten Abfahrt. Ein Tipp auf einen Ort wechselt das Ziel oben. Bei Bussen und Trams des NVV siehst du auch, wo das Fahrzeug gerade ist.
+Ein schmaler Balken zeigt den nächsten Bus oder Zug mit Uhrzeit und Verspätung. Ein Tipp darauf klappt die nächsten Abfahrten auf, ein Tipp auf einen Ort wechselt das Ziel im Balken. Bei Bussen und Trams des NVV siehst du auch, wo das Fahrzeug gerade ist.
 
 <img src="https://raw.githubusercontent.com/Lars-IdeenWelt/ha-abfahrt-karte/main/images/bus.png" alt="Busabfahrten mit Position des Busses auf der Linie und auf der Landkarte" width="700">
 
@@ -14,6 +14,7 @@ Mit Zügen aus db-infoscreen:
 - Fahrplan und Position des Busses zum Aufklappen, auch auf der Landkarte (nur NVV)
 - Wunschziele stehen in der Liste oben
 - Hinweis, wann du losgehen musst (optional)
+- passt sich der Breite an, von der halben Kachel bis zum Tablet
 - passt sich dem hellen und dunklen Design an
 
 ## Woher die Daten kommen
@@ -62,6 +63,7 @@ Dashboard bearbeiten → Karte hinzufügen → „Abfahrten“. Alles lässt sic
 | Ziel, das immer oben steht | `start_ziel` | darunter alle Abfahrten nach Uhrzeit; leer = Liste nach Orten |
 | Anzahl Einträge | `anzahl` | Standard 5 |
 | Fußweg | `fussweg` | Minuten zu Fuß bis zur Haltestelle, 0 = aus |
+| Beim Öffnen schon aufgeklappt | `offen` | Standard: zugeklappt |
 | Größe | `groesse` | 60 bis 150 Prozent, Standard 100 |
 | Farbe | `farbe` | zum Beispiel `#0b5cad` |
 
